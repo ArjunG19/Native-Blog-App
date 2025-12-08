@@ -10,10 +10,21 @@ const api = axios.create({
   },
 });
 
-export const getPosts = async () => {
+export const getPosts = async (page = 1, limit = 10) => {
   try {
+    // JSONPlaceholder doesn't support pagination natively, so we'll fetch all and paginate client-side
+    // In a real app, you'd use: `/posts?_page=${page}&_limit=${limit}`
     const response = await api.get('/posts');
-    return { success: true, data: response.data };
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit;
+    const paginatedData = response.data.slice(startIndex, endIndex);
+    
+    return { 
+      success: true, 
+      data: paginatedData,
+      hasMore: endIndex < response.data.length,
+      total: response.data.length
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }
